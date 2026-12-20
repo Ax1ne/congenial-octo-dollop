@@ -10,10 +10,21 @@ const groups=[
 ];
 const grid=document.querySelector('#menu-grid');
 async function findDishPhoto(name,img,credit){
-  const synonyms={плов:['plov','palov','pilaf'],ачичук:['achichuk','achuchuk','shakarob'],бешбармак:['beshbarmak'],манты:['manti','manty'],самса:['samsa'],лагман:['lagman'],шашлык:['shashlik','shashlyk','kebab'],люля:['lula kebab','lyulya'],хачапури:['khachapuri'],соленья:['pickled','pickle'],пицца:['pizza'],чай:['tea'],кофе:['coffee','espresso','cappuccino','latte'],медовик:['medovik','honey cake'],макаронс:['macaron','macarons'],чебурек:['cheburek','chebureki']};
-  const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const n=normalized(name);const aliases=Object.entries(synonyms).find(([key])=>n.includes(key));const terms=aliases?aliases[1]:n.split(/[^a-zа-яё0-9]+/i).filter(t=>t.length>4);
-  const query=`${name} food dish`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
-  try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const page=Object.values(data.query?.pages||{}).find(p=>terms.some(t=>normalized(p.title).includes(normalized(t))));const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No matching dish photo');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;}
+  const matches={
+    'Ташкентский плов':['tashkent plov','tashkent pilaf'],'Той-оши плов':['toy osh plov','toy oshi plov'],
+    'Бешбармак':['beshbarmak'],'Казан кебаб':['qozon kabob','kazan kebab'],'Гуйру лагман':['guyru lagman','uyghur lagman'],
+    'Шурпа':['shurpa'],'Лагман домашний':['lagman'],'Манты':['manti'],'Греческий салат':['greek salad'],
+    'Оливье':['olivier salad','salade olivier'],'Цезарь с курочкой':['chicken caesar salad'],'Наггетсы':['chicken nuggets'],
+    'Маргарита':['margherita pizza'],'Пепперони':['pepperoni pizza'],'Хачапури по-аджарски':['khachapuri adjaruli','adjarian khachapuri'],
+    'Самса':['samsa'],'Чебурек':['cheburek'],'Картофель фри':['french fries','chips fries'],
+    'Люля-кебаб':['lula kebab'],'Медовик':['medovik cake','honey layer cake'],'Макаронс':['macarons'],
+    'Сан-Себастьян':['basque cheesecake','san sebastian cheesecake'],'Эспрессо':['espresso coffee'],'Капучино':['cappuccino coffee'],
+    'Латте':['latte coffee'],'Donuts':['donut']
+  };
+  const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();const variants=matches[name];
+  if(!variants){img.removeAttribute('src');img.alt=`Для «${name}» не нашли подтверждённое фото`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Точное фото пока не найдено';return;}
+  const query=`${variants.join(' OR ')} food`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
+  try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const pages=Object.values(data.query?.pages||{});const page=pages.find(p=>variants.some(v=>normalized(p.title).includes(normalized(v))));const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No matching dish photo');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;img.closest('.dish-photo').querySelector('.photo-label').textContent=`Фото: ${name}`;}
   catch{img.removeAttribute('src');img.alt=`Фото «${name}» не найдено`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Фото блюда не найдено';}
 }
 function render(filter='all'){grid.innerHTML='';groups.filter(g=>filter==='all'||g.category===filter).forEach((g,gi)=>{const section=document.createElement('section');section.className='menu-group';section.innerHTML=`<div class="group-title"><span>${String(gi+1).padStart(2,'0')}</span>${g.label}</div>`+g.items.map((i,n)=>`<article class="menu-card" style="--delay:${n%6*45}ms"><div class="dish-photo"><img loading="lazy" alt="Поиск фото: ${i[0]}"><span class="photo-label">Ищем фото блюда…</span></div><div class="dish-info"><div class="menu-card-top"><h3>${i[0]}</h3><span class="price">${i[1]}</span></div><p>${i[2]||'Дополнение к вашему заказу'}</p><span class="tag">Alatau · ${g.label.split(' · ')[0]}</span><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div></article>`).join('');grid.append(section);section.querySelectorAll('.menu-card').forEach((card,index)=>findDishPhoto(g.items[index][0],card.querySelector('img'),card.querySelector('.photo-credit')));});}
