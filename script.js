@@ -11,22 +11,41 @@ const groups=[
 const grid=document.querySelector('#menu-grid');
 async function findDishPhoto(name,img,credit){
   const matches={
-    'Ташкентский плов':['tashkent plov','tashkent pilaf'],'Той-оши плов':['toy osh plov','toy oshi plov'],
-    'Бешбармак':['beshbarmak'],'Казан кебаб':['qozon kabob','kazan kebab'],'Гуйру лагман':['guyru lagman','uyghur lagman'],
-    'Шурпа':['shurpa'],'Лагман домашний':['lagman'],'Манты':['manti'],'Греческий салат':['greek salad'],
-    'Оливье':['olivier salad','salade olivier'],'Цезарь с курочкой':['chicken caesar salad'],'Наггетсы':['chicken nuggets'],
-    'Маргарита':['margherita pizza'],'Пепперони':['pepperoni pizza'],'Хачапури по-аджарски':['khachapuri adjaruli','adjarian khachapuri'],
-    'Самса':['samsa'],'Чебурек':['cheburek'],'Картофель фри':['french fries','chips fries'],
-    'Люля-кебаб':['lula kebab'],'Медовик':['medovik cake','honey layer cake'],'Макаронс':['macarons'],
-    'Сан-Себастьян':['basque cheesecake','san sebastian cheesecake'],'Эспрессо':['espresso coffee'],'Капучино':['cappuccino coffee'],
-    'Латте':['latte coffee'],'Donuts':['donut']
+    'Ташкентский плов':['tashkent plov','tashkent pilaf','uzbek plov'],'Той-оши плов':['toy osh plov','toy oshi plov','uzbek wedding plov'],
+    'Ачичук':['achichuk salad','achik chuchuk','achichuk'],'Ассорти домашних солений':['mixed pickles vegetables','assorted pickled vegetables'],
+    'Бешбармак':['beshbarmak'],'Дымляма по-бухарски':['bukhara dimlama','dimlama stew'],'Казан кебаб':['qozon kabob','kazan kebab'],
+    'Гуйру лагман':['guyru lagman','uyghur lagman'],'Цомян':['tsomyan lagman','fried lagman'],'Мясо по-тайски':['thai beef stir fry','thai meat stir fry'],
+    'Бедана шурпа':['quail shurpa','quail soup central asia'],'Шурпа':['shurpa soup'],'Пельмени с бульоном':['pelmeni soup broth','dumplings in broth'],
+    'Куриный суп-лапша':['chicken noodle soup'],'Борщ красный':['borscht soup'],'Окрошка':['okroshka soup'],'Лагман домашний':['lagman noodle soup'],
+    'Солянка сборная':['solyanka soup'],'Манты':['manti dumplings','manty dumplings'],'Вареники с картофелем':['potato vareniki','potato pierogi'],
+    'Гуляш лагман':['goulash lagman noodles','lagman goulash'],'Салат из свежих овощей':['fresh vegetable salad','garden salad vegetables'],
+    'Греческий салат':['greek salad','grask salat'],'Оливье':['salad olivier','olivier salad'],'Салат «Лаззат»':['lazzat salad beef','lazat salad beef'],
+    'Цезарь с курочкой':['chicken caesar salad'],'Салат «Бахор» с телятиной':['bahor salad beef','bahor salad veal'],
+    'Салат Восточный':['oriental beef salad','central asian meat salad'],'Чикен крылышки':['chicken wings fried'],'Наггетсы':['chicken nuggets'],
+    'Сырные палочки':['mozzarella cheese sticks'],'Маргарита':['margherita pizza'],'Пепперони':['pepperoni pizza'],'Куриная пицца':['chicken pizza'],
+    '4 сезона':['four seasons pizza','pizza quattro stagioni'],'Мексиканская пицца':['mexican pizza'],'Хачапури по-аджарски':['khachapuri adjaruli','adjarian khachapuri'],
+    'Хачапури по-мегрельски':['megruli khachapuri','imeretian cheese bread'],'Кульше / Лепёшка':['uzbek flatbread','non bread uzbek'],'Самса':['samsa'],'Чебурек':['cheburek'],
+    'Картофель фри':['french fries'],'Картофель по-деревенски':['potato wedges roasted'],'Пюре картофельное':['mashed potatoes'],'Рис':['steamed white rice bowl'],
+    'Охотничий завтрак':['hunter breakfast eggs sausage'],'Омлет с овощами':['vegetable omelette'],'Глазунья':['sunny side up eggs'],'Каша из злаков':['oatmeal porridge bowl'],
+    'Шашлык из баранины':['lamb shashlik','lamb shashlik skewers'],'Шашлык кусковой':['pork shashlik skewers','beef shashlik skewers'],'Люля-кебаб':['lula kebab','lyulya kebab'],
+    'Окорочка':['grilled chicken leg'],'Шампиньоны':['grilled mushrooms champignon'],'Мясное ассорти из шашлыков':['mixed shashlik platter'],
+    'Ташкентский чай':['tashkent tea lemon'],'Чай Ягодный':['berry tea drink'],'Марокканский чай':['moroccan mint tea'],'Облепиховый чай':['sea buckthorn tea'],
+    'Самаркандский чай':['samarkand tea'],'Чай с молоком':['tea with milk'],'Чай чёрный / зелёный':['black tea cup','green tea cup'],'Чашка чая':['cup of tea'],
+    'Компот из сухофруктов':['dried fruit compote'],'Манго-маракуйя':['mango passion fruit lemonade'],'Mojito':['virgin mojito lemonade','mojito drink'],
+    'Фруктово-ягодный микс':['fruit berry lemonade'],'Kiwi освежающий':['kiwi lemonade'],'Сок Piko':['piko juice carton'],
+    'Холодный чай Maxi / Fuse Tea':['fuse tea bottle','maxi ice tea'],'Детский сок':['juice box'],'Coca-Cola / Fanta / Sprite':['coca cola fanta sprite bottles'],'Bon Aqua':['bon aqua water bottle'],
+    'Чесночный соус':['garlic sauce bowl'],'Сырный соус':['cheese sauce bowl'],'Кетчуп':['ketchup dipping sauce'],'Шашлычный соус':['barbecue sauce bowl'],'Ладжан':['lazjan chili sauce','lajan chili sauce'],'Сметана':['sour cream bowl'],
+    'Медовик':['medovik cake'],'Сникерс':['snickers cake dessert'],'Макаронс':['macarons'],'Фереро Роше':['ferrero rocher cake'],'Сан-Себастьян':['basque cheesecake','san sebastian cheesecake'],
+    'Вупи пай':['whoopie pie'],'Donuts':['donut'],'Эспрессо':['espresso coffee'],'Американо':['americano coffee'],'Капучино':['cappuccino coffee'],'Латте':['latte coffee'],
+    'Флэт уайт':['flat white coffee'],'Freddo':['freddo espresso coffee'],'Молоко':['glass of milk'],'Сиропы':['coffee syrup bottles']
   };
-  const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();const variants=matches[name];
+  const translit={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};const normalized=s=>s.toLowerCase().replace(/[а-яё]/g,c=>translit[c]??c).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();const variants=matches[name];
   if(!variants){img.removeAttribute('src');img.alt=`Для «${name}» не нашли подтверждённое фото`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Точное фото пока не найдено';return;}
   const query=`${variants.join(' OR ')} food`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
-  try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const pages=Object.values(data.query?.pages||{});const page=pages.find(p=>variants.some(v=>normalized(p.title).includes(normalized(v))));const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No matching dish photo');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;img.closest('.dish-photo').querySelector('.photo-label').textContent=`Фото: ${name}`;}
+  try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.mime?.startsWith('image/'));const page=pages.find(p=>variants.some(v=>normalized(p.title).includes(normalized(v))));const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No matching dish photo');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;img.closest('.dish-photo').querySelector('.photo-label').textContent=`Фото: ${name}`;}
   catch{img.removeAttribute('src');img.alt=`Фото «${name}» не найдено`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Фото блюда не найдено';}
 }
-function render(filter='all'){grid.innerHTML='';groups.filter(g=>filter==='all'||g.category===filter).forEach((g,gi)=>{const section=document.createElement('section');section.className='menu-group';section.innerHTML=`<div class="group-title"><span>${String(gi+1).padStart(2,'0')}</span>${g.label}</div>`+g.items.map((i,n)=>`<article class="menu-card" style="--delay:${n%6*45}ms"><div class="dish-photo"><img loading="lazy" alt="Поиск фото: ${i[0]}"><span class="photo-label">Ищем фото блюда…</span></div><div class="dish-info"><div class="menu-card-top"><h3>${i[0]}</h3><span class="price">${i[1]}</span></div><p>${i[2]||'Дополнение к вашему заказу'}</p><span class="tag">Alatau · ${g.label.split(' · ')[0]}</span><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div></article>`).join('');grid.append(section);section.querySelectorAll('.menu-card').forEach((card,index)=>findDishPhoto(g.items[index][0],card.querySelector('img'),card.querySelector('.photo-credit')));});}
+const photoQueue=[];let activePhotos=0;function queueDishPhoto(name,img,credit){photoQueue.push(()=>findDishPhoto(name,img,credit));pumpPhotos();}function pumpPhotos(){while(activePhotos<5&&photoQueue.length){activePhotos++;photoQueue.shift()().finally(()=>{activePhotos--;pumpPhotos();});}}
+function render(filter='all'){grid.innerHTML='';photoQueue.length=0;groups.filter(g=>filter==='all'||g.category===filter).forEach((g,gi)=>{const section=document.createElement('section');section.className='menu-group';section.innerHTML=`<div class="group-title"><span>${String(gi+1).padStart(2,'0')}</span>${g.label}</div>`+g.items.map((i,n)=>`<article class="menu-card" style="--delay:${n%6*45}ms"><div class="dish-photo"><img loading="lazy" alt="Поиск фото: ${i[0]}"><span class="photo-label">Ищем фото блюда…</span></div><div class="dish-info"><div class="menu-card-top"><h3>${i[0]}</h3><span class="price">${i[1]}</span></div><p>${i[2]||'Дополнение к вашему заказу'}</p><span class="tag">Alatau · ${g.label.split(' · ')[0]}</span><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div></article>`).join('');grid.append(section);section.querySelectorAll('.menu-card').forEach((card,index)=>queueDishPhoto(g.items[index][0],card.querySelector('img'),card.querySelector('.photo-credit')));});}
 render();document.querySelectorAll('.category-nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.category-nav .active').classList.remove('active');b.classList.add('active');render(b.dataset.filter)}));
 
