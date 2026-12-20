@@ -11,7 +11,7 @@ const groups=[
 const grid=document.querySelector('#menu-grid');
 async function findDishPhoto(name,img,credit){
   const matches={
-    'Ташкентский плов':['tashkent plov','tashkent pilaf','uzbek plov'],'Той-оши плов':['toy osh plov','toy oshi plov','uzbek wedding plov'],
+    'Ташкентский плов':['tashkent plov','plov tashkent','uzbek plov'],'Той-оши плов':['toy osh plov','toy oshi plov','uzbek wedding plov','wedding plov'],
     'Ачичук':['achichuk salad','achik chuchuk','achichuk'],'Ассорти домашних солений':['mixed pickles vegetables','assorted pickled vegetables'],
     'Бешбармак':['beshbarmak'],'Дымляма по-бухарски':['bukhara dimlama','dimlama stew'],'Казан кебаб':['qozon kabob','kazan kebab'],
     'Гуйру лагман':['guyru lagman','uyghur lagman'],'Цомян':['tsomyan lagman','fried lagman'],'Мясо по-тайски':['thai beef stir fry','thai meat stir fry'],
@@ -41,7 +41,7 @@ async function findDishPhoto(name,img,credit){
   };
   const translit={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};const normalized=s=>s.toLowerCase().replace(/[а-яё]/g,c=>translit[c]??c).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();const variants=matches[name];
   if(!variants){img.removeAttribute('src');img.alt=`Для «${name}» не нашли подтверждённое фото`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Точное фото пока не найдено';return;}
-  const query=`${variants.join(' OR ')} food`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
+  const query=`${variants.join(' OR ')} food`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
   try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.mime?.startsWith('image/'));const page=pages.find(p=>variants.some(v=>normalized(p.title).includes(normalized(v))));const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No matching dish photo');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;img.closest('.dish-photo').querySelector('.photo-label').textContent=`Фото: ${name}`;}
   catch{img.removeAttribute('src');img.alt=`Фото «${name}» не найдено`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Фото блюда не найдено';}
 }
