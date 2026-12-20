@@ -9,29 +9,11 @@ const groups=[
  {category:'sweet',label:'ДЕСЕРТЫ · К ЧАЮ',items:[['Медовик','990 ₸','Слоёный торт с мёдом и кремом'],['Сникерс','990 ₸','Шоколадный десерт'],['Макаронс','1 090 ₸','Французское кондитерское изделие'],['Фереро Роше','1 190 ₸','Французское кондитерское изделие'],['Сан-Себастьян','1 190 ₸','Карамельный чизкейк'],['Вупи пай','1 290 ₸','Шоколадный десерт с кремом'],['Donuts','350 ₸','Пончик к кофе или чаю'],['Эспрессо','790 ₸','Классический чёрный кофе'],['Американо','890 ₸','Чёрный кофе · 250 мл'],['Капучино','990 ₸','Эспрессо с молочной пеной · 300 мл'],['Латте','990 ₸','Молочный кофейный напиток · 300 мл'],['Флэт уайт','990 ₸','Кофейный напиток · 300 мл'],['Freddo','990 ₸','Холодный кофе · 250 мл'],['Молоко','190 ₸','50 мл'],['Сиропы','190 ₸','Карамельный, ванильный, шоколадный']]}
 ];
 const grid=document.querySelector('#menu-grid');
-const foodImages={
-  plov:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=80',
-  meat:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',
-  soup:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80',
-  salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80',
-  bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80',
-  pizza:'https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=80',
-  drinks:'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=700&q=80',
-  dessert:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80',
-  default:'https://uzbekistan.travel/storage/app/media/nargiza/cropped-images/kuhnyaj-0-0-0-0-1589979425.jpg'
-};
-function dishPhoto(name, category){
-  const n=name.toLowerCase();
-  if(/плов/.test(n))return foodImages.plov;
-  if(/шашлык|кебаб|мяс|окороч|крылыш|шампиньон/.test(n))return foodImages.meat;
-  if(/шурпа|суп|борщ|солян|лагман|манты|пельмен/.test(n))return foodImages.soup;
-  if(/салат|ачичук|овощ|оливье/.test(n))return foodImages.salad;
-  if(/пицц|хачапури/.test(n))return foodImages.pizza;
-  if(/лепёш|кульше|самса|чебурек|хлеб/.test(n))return foodImages.bread;
-  if(/чай|кофе|компот|лимонад|сок|cola|fanta|sprite|bon aqua|mojito/.test(n))return foodImages.drinks;
-  if(/медовик|сникерс|макарон|фереро|сан-себастьян|вупи|donut/.test(n))return foodImages.dessert;
-  return category==='grill'?foodImages.meat:foodImages.default;
+async function findDishPhoto(name,img,credit){
+  const query=`${name} блюдо`; const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=700&format=json&origin=*&gsrsearch='+encodeURIComponent(query);
+  try{const response=await fetch(endpoint);if(!response.ok)throw Error('Search failed');const data=await response.json();const page=Object.values(data.query?.pages||{})[0];const info=page?.imageinfo?.[0];if(!info?.thumburl)throw Error('No exact image');img.src=info.thumburl;img.alt=`Фото блюда «${name}» из Wikimedia Commons`;credit.href=info.descriptionurl;credit.textContent='Источник фото';credit.hidden=false;}
+  catch{img.removeAttribute('src');img.alt=`Фото «${name}» не найдено`;img.closest('.dish-photo').classList.add('photo-missing');img.closest('.dish-photo').querySelector('.photo-label').textContent='Фото блюда не найдено';}
 }
-function render(filter='all'){grid.innerHTML='';groups.filter(g=>filter==='all'||g.category===filter).forEach((g,gi)=>{const section=document.createElement('section');section.className='menu-group';section.innerHTML=`<div class="group-title"><span>${String(gi+1).padStart(2,'0')}</span>${g.label}</div>`+g.items.map((i,n)=>`<article class="menu-card" style="--delay:${n%6*45}ms"><div class="dish-photo"><img loading="lazy" src="${dishPhoto(i[0],g.category)}" alt="Иллюстративное фото блюда: ${i[0]}"><span>Фото для примера</span></div><div class="dish-info"><div class="menu-card-top"><h3>${i[0]}</h3><span class="price">${i[1]}</span></div><p>${i[2]||'Дополнение к вашему заказу'}</p><span class="tag">Alatau · ${g.label.split(' · ')[0]}</span></div></article>`).join('');grid.append(section)});}
+function render(filter='all'){grid.innerHTML='';groups.filter(g=>filter==='all'||g.category===filter).forEach((g,gi)=>{const section=document.createElement('section');section.className='menu-group';section.innerHTML=`<div class="group-title"><span>${String(gi+1).padStart(2,'0')}</span>${g.label}</div>`+g.items.map((i,n)=>`<article class="menu-card" style="--delay:${n%6*45}ms"><div class="dish-photo"><img loading="lazy" alt="Поиск фото: ${i[0]}"><span class="photo-label">Ищем фото блюда…</span></div><div class="dish-info"><div class="menu-card-top"><h3>${i[0]}</h3><span class="price">${i[1]}</span></div><p>${i[2]||'Дополнение к вашему заказу'}</p><span class="tag">Alatau · ${g.label.split(' · ')[0]}</span><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div></article>`).join('');grid.append(section);section.querySelectorAll('.menu-card').forEach((card,index)=>findDishPhoto(g.items[index][0],card.querySelector('img'),card.querySelector('.photo-credit')));});}
 render();document.querySelectorAll('.category-nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.category-nav .active').classList.remove('active');b.classList.add('active');render(b.dataset.filter)}));
 
